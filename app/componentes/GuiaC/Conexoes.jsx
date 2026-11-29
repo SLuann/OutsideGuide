@@ -34,7 +34,9 @@ export default function Conexoes({ objetivos, cumpridos, largura, altura, celula
       linhas.push({
         chave: `${idOrigem}-${destino.id}`,
         caminho: desenharCaminho(origem, destino),
-        ativa: cumpridos.includes(idOrigem),
+        ativa: destino.marco
+          ? cumpridos.includes(destino.id)
+          : cumpridos.includes(idOrigem),
       });
     });
   });
@@ -45,24 +47,17 @@ export default function Conexoes({ objetivos, cumpridos, largura, altura, celula
       width={largura}
       height={altura}
       shapeRendering="crispEdges"
+      style={{ overflow: "visible" }}
     >
-      <defs>
-        <marker id="seta-verde" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-          <path d="M0 0 L8 4 L0 8 Z" fill="#22c55e" />
-        </marker>
-        <marker id="seta-cinza" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
-          <path d="M0 0 L8 4 L0 8 Z" fill="#6b7280" />
-        </marker>
-      </defs>
-
       {linhas.map((l) => (
         <path
           key={l.chave}
           d={l.caminho}
           fill="none"
-          strokeWidth="3"
-          stroke={l.ativa ? "#22c55e" : "#6b7280"}
-          markerEnd={`url(#${l.ativa ? "seta-verde" : "seta-cinza"})`}
+          strokeWidth="4"
+          strokeLinejoin="miter"
+          stroke={l.ativa ? "#ff1a2e" : "#3a3a42"}
+          style={l.ativa ? { filter: "drop-shadow(0 0 5px #ff1a2e)" } : undefined}
         />
       ))}
     </svg>

@@ -1,32 +1,63 @@
 "use client";
 
-const estilos = {
-  cumprido: "border-green-500 bg-[#1f2e1f] shadow-[0_0_8px_#22c55e80]",
-  disponivel: "border-gray-300 bg-[#3a3a3a] hover:brightness-125 cursor-pointer",
-  bloqueado: "border-gray-700 bg-[#1a1a1a] opacity-50 grayscale cursor-not-allowed",
+const temas = {
+  cumprido: { borda: "#ff1a2e", fundo: "#2a0a10", cor: "#ffffff", brilho: "#ff1a2e" },
+  disponivel: { borda: "#9ca3af", fundo: "#1c1c20", cor: "#e5e7eb", brilho: null },
+  bloqueado: { borda: "#4b4b52", fundo: "#111114", cor: "#6b6b73", brilho: null },
 };
 
-const estilosMarco = {
-  cumprido: "border-yellow-400 bg-[#3a3114] shadow-[0_0_10px_#facc1590]",
-  disponivel: "border-yellow-700 bg-[#2a2410] cursor-default",
-  bloqueado: "border-yellow-900 bg-[#1a1a1a] opacity-60 cursor-default",
-};
+function chanfro(n) {
+  return `polygon(${n}px 0, calc(100% - ${n}px) 0, 100% ${n}px, 100% calc(100% - ${n}px), calc(100% - ${n}px) 100%, ${n}px 100%, 0 calc(100% - ${n}px), 0 ${n}px)`;
+}
+
+function Conteudo({ objetivo, status }) {
+  if (status === "bloqueado") return "?";
+  if (objetivo.icone) {
+    return (
+      <img
+        src={objetivo.icone}
+        alt={objetivo.nome}
+        className="h-8 w-8 [image-rendering:pixelated]"
+      />
+    );
+  }
+  return objetivo.rotulo ?? null;
+}
 
 export default function NoObjetivo({ objetivo, status, onClick }) {
-  const clicavel = status !== "bloqueado";
+  const tema = temas[status];
+  const clicavel = !objetivo.marco && status !== "bloqueado";
+
+  const moldura = (
+    <div
+      className="h-16 w-16 transition"
+      style={{ filter: tema.brilho ? `drop-shadow(0 0 8px ${tema.brilho})` : "none" }}
+    >
+      <div
+        className="relative h-full w-full"
+        style={{ clipPath: chanfro(10), background: tema.borda }}
+      >
+        <div
+          className="absolute inset-[3px] flex items-center justify-center text-2xl font-bold"
+          style={{ clipPath: chanfro(8), background: tema.fundo, color: tema.cor }}
+        >
+          <Conteudo objetivo={objetivo} status={status} />
+        </div>
+      </div>
+    </div>
+  );
+
+  if (objetivo.marco) return moldura;
 
   return (
     <button
       type="button"
-      title={`${objetivo.nome}\n${objetivo.descricao}`}
       onClick={() => clicavel && onClick?.(objetivo)}
-      className={`w-14 h-14 border-4 flex items-center justify-center transition ${objetivo.marco ? estilosMarco[status] : estilos[status]}`}
+      aria-label={status === "bloqueado" ? "Objetivo bloqueado" : objetivo.nome}
+      className={`block ${clicavel ? "cursor-pointer hover:brightness-125" : "cursor-not-allowed"
+        }`}
     >
-      {objetivo.icone ? (
-        <img src={objetivo.icone} alt={objetivo.nome} className="w-8 h-8 [image-rendering:pixelated]" />
-      ) : (
-        <span className="text-white text-xl">{objetivo.rotulo ?? objetivo.nome.charAt(0)}</span>
-      )}
+      {moldura}
     </button>
   );
 }
