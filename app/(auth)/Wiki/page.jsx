@@ -1,13 +1,15 @@
 import Header from "../../componentes/PageIni/Header";
+import Sidebar from "../../componentes/WikiC/Sidebar";
 
-export default function Wiki() {
-    return (
-        <div>
-            <Header type="principal" />
+export default function WikiPage() {
+  return (
+    <div className="flex h-screen flex-col">
+      <Header type="principal" />
 
-            <main>
-                <h1>Página de wiki</h1>
-            </main>
-        </div>
-    );
+      <Sidebar>
+        <h1 className="text-2xl font-bold">Wiki</h1>
+        <p>Aqui fica o conteúdo da página.</p>
+      </Sidebar>
+    </div>
+  );
 }
