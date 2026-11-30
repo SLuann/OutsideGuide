@@ -1,17 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Personagens from "./Personagens";
 
 const categorias = [
-  {
-    nome: "Personagens",
-    conteudo: (
-      <div>
-        <h1 className="text-2xl font-bold">Personagens</h1>
-        <p>Aqui ficam as informações sobre os personagens.</p>
-      </div>
-    ),
-  },
+  { nome: "Personagens", conteudo: <Personagens /> },
   {
     nome: "Item",
     conteudo: (
