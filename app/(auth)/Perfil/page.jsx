@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { buscarPerfil } from "../../../lib/perfil";
+import { buscarPerfil, uploadAvatar, removerAvatar } from "../../../lib/perfil";
 import { Rotas } from "../../../lib/rotas";
 
 import PerfilF from "../../assets/imagens/PerfilF.jpg";
@@ -15,9 +15,70 @@ import Image from "next/image";
 export default function () {
     const router = useRouter();
 
+    const inputAvatarRef = useRef(null);
+
+    const [avatarCarregando, setAvatarCarregando] = useState(false);
+    const [avatarErro, setAvatarErro] = useState("");
+    const [removendoAvatar, setRemovendoAvatar] = useState(false);
+
     const [perfil, setPerfil] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState("");
+
+    async function handleAvatarChange(e) {
+        const arquivo = e.target.files?.[0];
+
+        if (!arquivo) return;
+
+        setAvatarErro("");
+        setAvatarCarregando(true);
+
+        try {
+            const novaUrl = await uploadAvatar(arquivo);
+
+            setPerfil((prev) => ({
+                ...prev,
+                avatar: novaUrl,
+            }));
+
+        } catch (error) {
+            console.error("Erro ao atualizar avatar:", error);
+
+            setAvatarErro(
+                error.message || "Não foi possível atualizar sua imagem."
+            );
+
+        } finally {
+            setAvatarCarregando(false);
+            e.target.value = "";
+        }
+    }
+
+    async function handleRemoverAvatar() {
+        if (removendoAvatar || avatarCarregando) return;
+
+        setAvatarErro("");
+        setRemovendoAvatar(true);
+
+        try {
+            await removerAvatar();
+
+            setPerfil((prev) => ({
+                ...prev,
+                avatar: null,
+            }));
+
+        } catch (error) {
+            console.error("Erro ao remover avatar:", error);
+
+            setAvatarErro(
+                error.message || "Não foi possível restaurar a imagem padrão."
+            );
+
+        } finally {
+            setRemovendoAvatar(false);
+        }
+    }
 
     useEffect(() => {
         async function carregarDados() {
@@ -75,20 +136,56 @@ export default function () {
                     </div>
                     <div className="flex flex-row gap-5">
                         <div className="flex flex-col justify-start gap-4">
+
                             <div className="flex relative justify-center items-center">
                                 <div className="w-[100px] h-[100px] md:w-[300px] md:h-[300px] border border-[#651B1B] rounded-full overflow-hidden">
-                                    <img src={perfil?.avatar || "https://www.bogleech.com/games/lookoutside/crimsonbloom.png"}
-                                        alt="Icone com imagem do perfil"
+                                    <img
+                                        src={perfil?.avatar ||
+                                            "https://www.bogleech.com/games/lookoutside/crimsonbloom.png"
+                                        }
+                                        alt="Ícone com imagem do perfil"
                                         className="w-full h-full object-cover object-center" />
                                 </div>
+
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    ref={inputAvatarRef}
+                                    onChange={handleAvatarChange}
+                                    className="hidden" />
+
                                 <button
                                     type="button"
+                                    onClick={() => inputAvatarRef.current?.click()}
+                                    disabled={avatarCarregando}
                                     className="absolute bottom-1 right-1 bg-red-700 hover:bg-red-600
-                            text-white w-9 h-9 rounded-full flex items-center justify-center
-                            border-2 border-black transition-all hover:scale-110" >
-                                    📷
+                                    text-white w-9 h-9 rounded-full flex items-center justify-center
+                                    border-2 border-black transition-all hover:scale-110
+                                    disabled:opacity-50" >
+                                    {avatarCarregando ? "..." : "📷"}
                                 </button>
                             </div>
+
+                            <div className="flex justify-center">
+                            {perfil?.avatar && (
+                                <button
+                                    type="button"
+                                    onClick={handleRemoverAvatar}
+                                    disabled={removendoAvatar || avatarCarregando}
+                                    className="w-[170px] h-[30px] items-center justify-center border border-[#77716B] text-sm text-[#77716B] hover:text-[#A52A2A] hover:border-[#A52A2A] bg-black z-10 rounded-lg" >
+                                    {removendoAvatar
+                                        ? "Restaurando..."
+                                        : "Restaurar imagem padrão"}
+                                </button>
+                            )}
+                            </div>
+
+                            {avatarErro && (
+                                <p className="text-red-500 text-sm">
+                                    {avatarErro}
+                                </p>
+                            )}
+
                             <InfoUser
                                 perfil={perfil}
                                 onPerfilAtualizado={(dados) =>
@@ -100,8 +197,8 @@ export default function () {
                     </div>
                 </div>
                 <div className="flex flex-col gap-5 w-full py-5">
-                <Conquistas />
-                <Progresso />
+                    <Conquistas />
+                    <Progresso />
                 </div>
             </div>
         </main>
