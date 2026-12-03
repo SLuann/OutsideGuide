@@ -10,13 +10,20 @@ function NavLink({ href, children }) {
     return (
         <Link
             href={href}
-            className={`${cinzel.className} group relative text-xs uppercase tracking-[0.2em] text-white/80 transition duration-300 hover:text-white md:text-sm`}
+            className={`${cinzel.className} group relative text-xs uppercase tracking-[0.25em] text-white/70 transition duration-300 hover:text-white hover:[text-shadow:0_0_10px_#a855f7]`}
         >
             {children}
-            <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-[#A51F3B] shadow-[0_0_8px_#A51F3B] transition-all duration-300 group-hover:w-full" />
+            <span className="absolute -bottom-1.5 left-0 h-px w-0 bg-gradient-to-r from-purple-500 to-[#A51F3B] shadow-[0_0_8px_#a855f7] transition-all duration-300 group-hover:w-full" />
         </Link>
     );
 }
+
+const linksMenu = [
+    { nome: "Wiki", rota: "/Wiki" },
+    { nome: "Mapa", rota: "/Mapa" },
+    { nome: "Posts", rota: "/Posts" },
+    { nome: "Guia", rota: "/Guia" },
+];
 
 function Logo() {
     return (
@@ -38,31 +45,34 @@ function Logo() {
 export default function Header({ type = "default" }) {
     if (type === "principal") {
     return (
-        <header className="sticky top-0 z-50 flex h-[72px] w-full items-center justify-center gap-6 border-b border-purple-900 bg-[#100D18]/95 px-4 backdrop-blur md:gap-14">
-            {/* brilho vermelho na borda inferior */}
-            <div className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-[#A51F3B] to-transparent" />
+        <header className="sticky top-0 z-50 border-b border-purple-500/20 bg-[#0A0710]/90 backdrop-blur-md">
+            <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-center gap-5 px-4 md:gap-14">
+                <nav className="flex items-center gap-5 md:gap-9">
+                    <NavLink href="/Posts">Posts</NavLink>
+                    <NavLink href="/Mapa">Mapa</NavLink>
+                </nav>
 
-            <nav className="flex items-center gap-5 md:gap-10">
-                <NavLink href="/Posts">Posts</NavLink>
-                <NavLink href="/Mapa">Mapa</NavLink>
-            </nav>
-
-            <Link href="/Principal" className="group flex items-center gap-3">
-                <Logo />
-                    <span className={`${cinzel.className} hidden text-center text-lg font-bold leading-5 text-white sm:block`}>
-                        The Outside <br /> Guide
+                <Link href="/Principal" className="group flex items-center gap-3">
+                    <Logo />
+                    <span className={`${cinzel.className} hidden text-center text-lg font-bold leading-5 tracking-wide text-white sm:block`}>
+                        The Outside <br /> <span className="text-[#A51F3B]">Guide</span>
                     </span>
                 </Link>
-            <nav className="flex items-center gap-5 md:gap-10">
-                <NavLink href="/Wiki">Wiki</NavLink>
-                <NavLink href="/Guia">Guia</NavLink>
-                <Link
-                    href="/Perfil"
-                    className="flex h-10 items-center justify-center rounded-lg bg-[#A51F3B] px-5 text-sm text-white shadow-[0_0_14px_rgba(165,31,59,0.45)] transition duration-300 hover:brightness-125"
-                >
-                    Perfil
-                </Link>
-            </nav>
+
+                <nav className="flex items-center gap-5 md:gap-9">
+                    <NavLink href="/Wiki">Wiki</NavLink>
+                    <NavLink href="/Guia">Guia</NavLink>
+                    <Link
+                        href="/Perfil"
+                        className="flex h-9 items-center rounded-md border border-[#A51F3B] bg-[#A51F3B]/10 px-4 text-xs uppercase tracking-[0.2em] text-white shadow-[0_0_12px_rgba(165,31,59,0.4)] transition duration-300 hover:bg-[#A51F3B]"
+                    >
+                        Perfil
+                    </Link>
+                </nav>
+            </div>
+
+            {/* linha neon na borda inferior */}
+            <div className="pointer-events-none absolute inset-x-0 -bottom-px h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent shadow-[0_0_12px_#a855f7]" />
         </header>
     );
 }
