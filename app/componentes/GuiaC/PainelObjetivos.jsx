@@ -26,7 +26,7 @@ function calcularStatus(no, concluidos) {
 
 export default function PainelObjetivos() {
   const [cumpridos, setCumpridos] = useState([]);
-  // { "marco-1": "12/11/2026", ... } na ordem em que foram conquistados (Talvez dê errado espero que não kkk)
+  // { "d1-1": "12/11/2026", "marco-1": "12/11/2026", ... } na ordem em que foram conquistados
   const [datas, setDatas] = useState({});
   const [carregado, setCarregado] = useState(false);
   const [diaAtual, setDiaAtual] = useState(1);
@@ -57,7 +57,18 @@ export default function PainelObjetivos() {
 
   const idsConquistas = Object.keys(datas);
   const idUltimaConquista = idsConquistas[idsConquistas.length - 1];
-  const ultimaConquista = nos.find((n) => n.id === idUltimaConquista) ?? null;
+  const noUltimo = nos.find((n) => n.id === idUltimaConquista) ?? null;
+
+  // marco usa o próprio nó; objetivo usa o campo "conquista"
+  const ultimaConquista = noUltimo
+    ? noUltimo.marco
+      ? noUltimo
+      : noUltimo.conquista
+        ? { ...noUltimo.conquista, id: noUltimo.id }
+        : null
+    : null;
+
+  const totalConquistas = nos.filter((n) => n.marco || n.conquista).length;
 
   const maxX = nos.reduce((m, n) => Math.max(m, n.x), 0);
   const maxY = nos.reduce((m, n) => Math.max(m, n.y), 0);
@@ -71,6 +82,12 @@ export default function PainelObjetivos() {
     const novasDatas = { ...datas };
     const hoje = new Date().toLocaleDateString("pt-BR");
 
+    // conquista do próprio objetivo
+    if (objetivo.conquista && !novasDatas[objetivo.id]) {
+      novasDatas[objetivo.id] = hoje;
+    }
+
+    // conquistas dos marcos (se o dia ficou completo)
     nos
       .filter(
         (n) =>
@@ -110,7 +127,20 @@ export default function PainelObjetivos() {
           onSelecionar={irParaDia}
         />
 
-        <div className="relative">
+        <div className="relative overflow-hidden rounded-md border-2 border-gray-700 bg-[#0a0a0d]/80 shadow-[inset_0_0_40px_#000000aa,0_0_24px_#ff1a2e12]">
+          {/* cantos vermelhos da moldura */}
+          {[
+            "left-0 top-0 border-l-2 border-t-2",
+            "right-0 top-0 border-r-2 border-t-2",
+            "bottom-0 left-0 border-b-2 border-l-2",
+            "bottom-0 right-0 border-b-2 border-r-2",
+          ].map((c) => (
+            <span
+              key={c}
+              className={`pointer-events-none absolute z-20 h-4 w-4 border-[#ff1a2e] ${c}`}
+            />
+          ))}
+
           <AreaArrastavel
             viewportRef={viewportRef}
             onRolar={aoRolar}
@@ -129,7 +159,7 @@ export default function PainelObjetivos() {
               {faixas.map((f) => (
                 <div
                   key={f.numero}
-                  className="absolute flex items-center whitespace-nowrap text-sm uppercase tracking-widest text-gray-400"
+                  className="absolute flex items-center whitespace-nowrap text-sm font-semibold uppercase tracking-[0.3em] text-gray-500"
                   style={{
                     left: largura,
                     top: f.yObjetivos * CELULA + MARGEM,
@@ -187,12 +217,18 @@ export default function PainelObjetivos() {
           />
         </div>
 
+        <p className="text-center text-xs uppercase tracking-[0.25em] text-gray-600">
+          Arraste para navegar · passe o mouse sobre os objetivos
+        </p>
+
         <BarraProgresso concluidos={concluidos.length} total={nos.length} />
       </div>
 
       <PainelConquista
         conquista={ultimaConquista}
         data={ultimaConquista ? datas[ultimaConquista.id] : null}
+        desbloqueadas={idsConquistas.length}
+        total={totalConquistas}
       />
     </div>
   );
