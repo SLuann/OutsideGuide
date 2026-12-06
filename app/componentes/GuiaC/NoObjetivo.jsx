@@ -2,7 +2,7 @@
 
 const temas = {
   cumprido: { borda: "#ff1a2e", fundo: "#2a0a10", cor: "#ffffff", brilho: "#ff1a2e" },
-  disponivel: { borda: "#9ca3af", fundo: "#1c1c20", cor: "#e5e7eb", brilho: null },
+  disponivel: { borda: "#9ca3af", fundo: "#1c1c20", cor: "#e5e7eb", brilho: "#9ca3af66" },
   bloqueado: { borda: "#4b4b52", fundo: "#111114", cor: "#6b6b73", brilho: null },
 };
 
